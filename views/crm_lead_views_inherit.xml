@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+    ════════════════════════════════════════════════════════════════════
+    HERENCIA DE VISTAS — crm.lead
+    ────────────────────────────────────────────────────────────────────
+    Añade al formulario de oportunidades CRM:
+      1. Smart button "Metas" en el button_box
+      2. Página "Metas Relacionadas" con:
+           - goal_ids (lista de metas activas vinculadas)
+           - goal_contribution (aporte ponderado de esta oportunidad)
+    ════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Formulario de Oportunidad CRM
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="sgm_crm_lead_form_inherit" model="ir.ui.view">
+        <field name="name">crm.lead.form.sgm.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_form_view_oppor"/>
+        <field name="arch" type="xml">
+
+            <!-- 1. Smart button en el button_box ──────────────────── -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_view_related_goals"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-bullseye"
+                    invisible="goal_count == 0"
+                    groups="sales_goal_management.sgm_group_seller"
+                >
+                    <field
+                        name="goal_count"
+                        widget="statinfo"
+                        string="Metas"
+                    />
+                </button>
+            </xpath>
+
+            <!-- 2. Campo oculto requerido por el smart button ───────
+                 goal_ids se usa en la página; goal_count en el botón -->
+            <xpath expr="//div[@name='button_box']" position="before">
+                <field name="goal_ids" invisible="1"/>
+            </xpath>
+
+            <!-- 3. Página "Metas Relacionadas" ──────────────────────
+                 Insertar antes de la página de notas (chatter) -->
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Metas Relacionadas"
+                    name="sgm_goals_page"
+                    invisible="goal_count == 0"
+                    groups="sales_goal_management.sgm_group_seller"
+                >
+                    <group>
+                        <group string="Aporte de esta Oportunidad">
+                            <field
+                                name="goal_contribution"
+                                readonly="1"
+                                widget="monetary"
+                                string="Aporte Ponderado al Pipeline"
+                            />
+                        </group>
+                    </group>
+
+                    <field
+                        name="goal_ids"
+                        readonly="1"
+                        nolabel="1"
+                        widget="many2many"
+                        mode="list"
+                    >
+                        <list
+                            string="Metas Activas Vinculadas"
+                            decoration-danger="alert_level == 'critical'"
+                            decoration-warning="alert_level == 'warning'"
+                            decoration-success="alert_level == 'on_track'"
+                        >
+                            <field name="name" string="Meta"/>
+                            <field name="period_id" string="Período"/>
+                            <field name="goal_type" string="Tipo"/>
+                            <field name="target_amount" string="Meta"/>
+                            <field name="achieved_amount" string="Logrado"/>
+                            <field name="achievement_pct" string="%" widget="percentage"/>
+                            <field name="pipeline_amount" string="Pipeline"/>
+                            <field name="alert_level" string="Alerta" widget="badge"
+                                decoration-danger="alert_level == 'critical'"
+                                decoration-warning="alert_level == 'warning'"
+                                decoration-success="alert_level == 'on_track'"
+                            />
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

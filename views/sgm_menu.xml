@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+    ════════════════════════════════════════════════════════════════════
+    ESTRUCTURA DE MENÚ — Gestión de Metas Comerciales
+    ────────────────────────────────────────────────────────────────────
+    Jerarquía:
+      Metas Comerciales (raíz, app)
+        ├── Metas
+        │     ├── Todas las Metas
+        │     └── Mis Metas
+        ├── Reportes
+        │     └── Dashboard  (placeholder)
+        └── Configuración
+              ├── Períodos
+              └── Zonas
+    ════════════════════════════════════════════════════════════════════
+    -->
+
+    <!--
+    NOTA: Las acciones sgm_action_goal_all y sgm_action_goal_my
+    están definidas en views/sales_goal_views.xml (cargado antes
+    que este archivo en el manifest) para incluir todos los modos
+    de vista: list, form, kanban, pivot, graph.
+    -->
+
+    <!--
+    NOTA: sgm_server_action_dashboard está definido en
+    views/sales_goal_dashboard_views.xml (cargado antes que este archivo).
+    -->
+
+
+    <!-- ══════════════════════════════════════════════════════════════
+         MENÚ RAÍZ — aparece como app en el Home menu
+         sequence=25 → posicionado antes de CRM (40) y Ventas (35)
+    ══════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="sgm_menu_root"
+        name="Metas Comerciales"
+        sequence="25"
+        web_icon="sales_goal_management,static/description/icon.svg"
+        groups="sales_goal_management.sgm_group_seller"
+    />
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SECCIÓN: Metas  (sequence 10 → primera sección)
+    ══════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="sgm_menu_goals"
+        name="Metas"
+        parent="sgm_menu_root"
+        sequence="10"
+        groups="sales_goal_management.sgm_group_seller"
+    />
+
+    <menuitem
+        id="sgm_menu_goal_all"
+        name="Todas las Metas"
+        parent="sgm_menu_goals"
+        action="sgm_action_goal_all"
+        sequence="10"
+        groups="sales_goal_management.sgm_group_team_leader"
+    />
+    <menuitem
+        id="sgm_menu_goal_my"
+        name="Mis Metas"
+        parent="sgm_menu_goals"
+        action="sgm_action_goal_my"
+        sequence="20"
+        groups="sales_goal_management.sgm_group_seller"
+    />
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SECCIÓN: Reportes  (sequence 50)
+    ══════════════════════════════════════════════════════════════ -->
+    <!-- Reportes visible para todos los roles (vendedor ve el suyo) -->
+    <menuitem
+        id="sgm_menu_reporting"
+        name="Reportes"
+        parent="sgm_menu_root"
+        sequence="50"
+        groups="sales_goal_management.sgm_group_seller"
+    />
+
+    <menuitem
+        id="sgm_menu_dashboard"
+        name="Dashboard"
+        parent="sgm_menu_reporting"
+        action="sgm_server_action_dashboard"
+        sequence="10"
+        groups="sales_goal_management.sgm_group_seller"
+    />
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SECCIÓN: Configuración  (sequence 90 → última sección)
+    ══════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="sgm_menu_config"
+        name="Configuración"
+        parent="sgm_menu_root"
+        sequence="90"
+        groups="sales_goal_management.sgm_group_manager"
+    />
+
+    <menuitem
+        id="sgm_menu_config_periods"
+        name="Períodos"
+        parent="sgm_menu_config"
+        action="sgm_action_period"
+        sequence="10"
+        groups="sales_goal_management.sgm_group_manager"
+    />
+    <menuitem
+        id="sgm_menu_config_zones"
+        name="Zonas de Ventas"
+        parent="sgm_menu_config"
+        action="sgm_action_zone"
+        sequence="20"
+        groups="sales_goal_management.sgm_group_manager"
+    />
+
+</odoo>

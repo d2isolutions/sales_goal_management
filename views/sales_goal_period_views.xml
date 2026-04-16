@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         FORM VIEW  sales.goal.period
+    ============================================================ -->
+    <record id="sgm_view_period_form" model="ir.ui.view">
+        <field name="name">sales.goal.period.form</field>
+        <field name="model">sales.goal.period</field>
+        <field name="arch" type="xml">
+            <form string="Periodo de Meta Comercial">
+
+                <!-- Header / Flujo de estado -->
+                <header>
+                    <button name="action_activate"
+                            type="object"
+                            string="Activar"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_close"
+                            type="object"
+                            string="Cerrar Periodo"
+                            invisible="state != 'active'"
+                            confirm="Confirmas el cierre del periodo?"/>
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Restablecer a Borrador"
+                            invisible="state != 'active'"/>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,active,closed"/>
+                </header>
+
+                <sheet>
+                    <!-- Smart Buttons -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_goals"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-bullseye">
+                            <field name="goal_count"
+                                   string="Metas"
+                                   widget="statinfo"/>
+                        </button>
+                    </div>
+
+                    <!-- Titulo -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"
+                                   placeholder="Nombre del periodo (ej: Enero 2025)..."/>
+                        </h1>
+                    </div>
+
+                    <!-- Datos principales -->
+                    <group>
+                        <group string="Definicion">
+                            <field name="period_type"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group string="Organizacion">
+                            <field name="company_id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- Resumen (solo si hay metas) -->
+                    <group string="Resumen del Periodo"
+                           invisible="goal_count == 0">
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_target"   readonly="1"/>
+                            <field name="total_achieved" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="global_pct"
+                                   string="Cumplimiento Global"
+                                   widget="progressbar"
+                                   options="{'max_value': 100, 'editable': false}"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Notebook -->
+                    <notebook>
+                        <page string="Metas" name="page_goals">
+
+                            <!-- Boton wizard (pendiente de sprint) -->
+                            <div class="mb-3">
+                                <button name="action_open_generate_wizard"
+                                        type="object"
+                                        string="Generar Metas..."
+                                        class="btn-secondary"
+                                        icon="fa-magic"/>
+                            </div>
+
+                            <!--
+                                NOTA: las vistas inline dentro de <field> DEBEN usar
+                                <tree>, no <list>. El validador de Odoo 17 solo reconoce
+                                'tree' como tag de sub-vista en campos relacionales
+                                (ver ir_ui_view.py _validate_tag_field, linea 1472).
+                            -->
+                            <field name="goal_ids" nolabel="1">
+                                <tree decoration-danger="alert_level == 'critical'"
+                                      decoration-warning="alert_level == 'warning'">
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="goal_type"       string="Tipo"/>
+                                    <field name="user_id"         string="Vendedor"   optional="show"/>
+                                    <field name="team_id"         string="Filial"     optional="show"/>
+                                    <field name="zone_id"         string="Zona"       optional="hide"/>
+                                    <field name="target_amount"   string="Meta"/>
+                                    <field name="achieved_amount" string="Logrado"/>
+                                    <field name="achievement_pct"
+                                           string="Cumplimiento"
+                                           widget="progressbar"
+                                           options="{'max_value': 100}"/>
+                                    <field name="alert_level"
+                                           string="Alerta"
+                                           widget="badge"
+                                           decoration-success="alert_level == 'on_track'"
+                                           decoration-warning="alert_level == 'warning'"
+                                           decoration-danger="alert_level == 'critical'"/>
+                                </tree>
+                            </field>
+
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ============================================================
+         LIST VIEW  sales.goal.period
+         (vista independiente: usa <list> normalmente)
+    ============================================================ -->
+    <record id="sgm_view_period_list" model="ir.ui.view">
+        <field name="name">sales.goal.period.list</field>
+        <field name="model">sales.goal.period</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'active'"
+                  decoration-muted="state == 'closed'"
+                  multi_edit="1">
+                <field name="name"/>
+                <field name="period_type"  string="Tipo"/>
+                <field name="date_from"    string="Inicio"/>
+                <field name="date_to"      string="Fin"/>
+                <field name="goal_count"   string="Metas"/>
+                <field name="currency_id"  column_invisible="True"/>
+                <field name="total_target"
+                       string="Meta Total"
+                       optional="show"/>
+                <field name="total_achieved"
+                       string="Logrado Total"
+                       optional="show"/>
+                <field name="global_pct"
+                       string="Cumplimiento"
+                       widget="progressbar"
+                       options="{'max_value': 100}"
+                       optional="show"/>
+                <field name="company_id"
+                       groups="base.group_multi_company"
+                       optional="show"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'closed'"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <!-- ============================================================
+         SEARCH VIEW  sales.goal.period
+    ============================================================ -->
+    <record id="sgm_view_period_search" model="ir.ui.view">
+        <field name="name">sales.goal.period.search</field>
+        <field name="model">sales.goal.period</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Periodos">
+
+                <field name="name"       string="Nombre del Periodo"/>
+                <field name="company_id" string="Compania"
+                       groups="base.group_multi_company"/>
+
+                <filter string="Mensual"    name="filter_monthly"
+                        domain="[('period_type', '=', 'monthly')]"/>
+                <filter string="Trimestral" name="filter_quarterly"
+                        domain="[('period_type', '=', 'quarterly')]"/>
+                <filter string="Anual"      name="filter_annual"
+                        domain="[('period_type', '=', 'annual')]"/>
+                <separator/>
+                <filter string="Borrador"   name="filter_draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter string="Activos"    name="filter_active"
+                        domain="[('state', '=', 'active')]"/>
+                <filter string="Cerrados"   name="filter_closed"
+                        domain="[('state', '=', 'closed')]"/>
+
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_by_type"
+                            string="Tipo de Periodo"
+                            context="{'group_by': 'period_type'}"/>
+                    <filter name="group_by_state"
+                            string="Estado"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_by_company"
+                            string="Compania"
+                            context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ============================================================
+         WINDOW ACTION  sales.goal.period
+    ============================================================ -->
+    <record id="sgm_action_period" model="ir.actions.act_window">
+        <field name="name">Periodos de Metas</field>
+        <field name="res_model">sales.goal.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sgm_view_period_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay periodos definidos todavia.
+            </p>
+            <p>
+                Crea un periodo de medicion mensual, trimestral o anual
+                para comenzar a asignar metas comerciales a tu equipo.
+            </p>
+        </field>
+    </record>
+
+</odoo>

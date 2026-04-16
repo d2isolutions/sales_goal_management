@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data>
+    <!--
+    ════════════════════════════════════════════════════════════════════
+    DATOS DEMO — Gestión de Metas Comerciales
+    ────────────────────────────────────────────────────────────────────
+    Estructura:
+      • 4 usuarios vendedores + 1 gerente de zona
+      • 2 equipos de venta
+      • 1 zona con ambos equipos
+      • 1 período mensual activo (mes actual)
+      • 4 metas de vendedor   (diferentes niveles de logro)
+      • 2 metas de filial
+      • 1 meta de zona
+
+    NOTA sobre alert_level:
+      El nivel de alerta se calcula en función del porcentaje de tiempo
+      transcurrido del período (variable según la fecha de instalación).
+      Los valores de achieved_amount representan distintos escenarios;
+      los umbrales exactos del semáforo dependerán del día del mes.
+
+      Con ~100 % del período transcurrido los umbrales son:
+        on_track  ≥ 80 %
+        warning   50 % – 79 %
+        critical  < 50 %
+    ════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ══════════════════════════════════════════════════════════════
+         USUARIOS DEMO
+    ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Vendedor A — logro alto (95 %) -->
+    <record id="sgm_demo_user_a" model="res.users">
+        <field name="name">Ana López (Demo SGM)</field>
+        <field name="login">ana.lopez.sgm@demo.local</field>
+        <field name="groups_id" eval="[(4, ref('sales_goal_management.sgm_group_seller'))]"/>
+    </record>
+
+    <!-- Vendedor B — logro medio (60 %) -->
+    <record id="sgm_demo_user_b" model="res.users">
+        <field name="name">Bruno Castro (Demo SGM)</field>
+        <field name="login">bruno.castro.sgm@demo.local</field>
+        <field name="groups_id" eval="[(4, ref('sales_goal_management.sgm_group_seller'))]"/>
+    </record>
+
+    <!-- Vendedor C — logro bajo (30 %) -->
+    <record id="sgm_demo_user_c" model="res.users">
+        <field name="name">Carmen Díaz (Demo SGM)</field>
+        <field name="login">carmen.diaz.sgm@demo.local</field>
+        <field name="groups_id" eval="[(4, ref('sales_goal_management.sgm_group_seller'))]"/>
+    </record>
+
+    <!-- Vendedor D — superó la meta (110 %) -->
+    <record id="sgm_demo_user_d" model="res.users">
+        <field name="name">David Reyes (Demo SGM)</field>
+        <field name="login">david.reyes.sgm@demo.local</field>
+        <field name="groups_id" eval="[(4, ref('sales_goal_management.sgm_group_seller'))]"/>
+    </record>
+
+    <!-- Gerente de Zona -->
+    <record id="sgm_demo_user_manager" model="res.users">
+        <field name="name">Elena Torres (Demo SGM)</field>
+        <field name="login">elena.torres.sgm@demo.local</field>
+        <field name="groups_id" eval="[(4, ref('sales_goal_management.sgm_group_zone_manager'))]"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         EQUIPOS DE VENTA
+    ══════════════════════════════════════════════════════════════ -->
+
+    <record id="sgm_demo_team_norte" model="crm.team">
+        <field name="name">Región Norte (Demo SGM)</field>
+        <field name="user_id" ref="sgm_demo_user_manager"/>
+    </record>
+
+    <record id="sgm_demo_team_sur" model="crm.team">
+        <field name="name">Región Sur (Demo SGM)</field>
+        <field name="user_id" ref="sgm_demo_user_manager"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         ZONA DE VENTAS — agrupa ambos equipos
+    ══════════════════════════════════════════════════════════════ -->
+
+    <record id="sgm_demo_zone_central" model="sales.goal.zone">
+        <field name="name">Zona Central (Demo SGM)</field>
+        <field name="code">ZCentral</field>
+        <field name="manager_id" ref="sgm_demo_user_manager"/>
+        <field name="team_ids" eval="[(4, ref('sgm_demo_team_norte')), (4, ref('sgm_demo_team_sur'))]"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         PERÍODO MENSUAL ACTIVO — mes actual
+    ══════════════════════════════════════════════════════════════ -->
+
+    <record id="sgm_demo_period_current" model="sales.goal.period">
+        <field name="period_type">monthly</field>
+        <field name="date_from" eval="datetime.date.today().replace(day=1)"/>
+        <field name="date_to"   eval="datetime.date.today().replace(day=1) + relativedelta(months=1, days=-1)"/>
+        <field name="state">active</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         METAS DE VENDEDOR
+         Paso 1: create con target_amount
+         Paso 2: write achieved_amount (fuerza valor sobre el campo
+                 computed+stored; los campos derivados se recomputan
+                 automáticamente: achievement_pct, gap, alert_level)
+    ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Vendedor A — 100.000 meta / 95.000 logrado → 95 % (on_track) -->
+    <record id="sgm_demo_goal_seller_a" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">seller</field>
+        <field name="user_id" ref="sgm_demo_user_a"/>
+        <field name="target_amount">100000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_seller_a" model="sales.goal">
+        <field name="achieved_amount">95000.00</field>
+    </record>
+
+    <!-- Vendedor B — 100.000 meta / 60.000 logrado → 60 % (warning/on_track según fecha) -->
+    <record id="sgm_demo_goal_seller_b" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">seller</field>
+        <field name="user_id" ref="sgm_demo_user_b"/>
+        <field name="target_amount">100000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_seller_b" model="sales.goal">
+        <field name="achieved_amount">60000.00</field>
+    </record>
+
+    <!-- Vendedor C — 100.000 meta / 30.000 logrado → 30 % (critical si tiempo > 50 %) -->
+    <record id="sgm_demo_goal_seller_c" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">seller</field>
+        <field name="user_id" ref="sgm_demo_user_c"/>
+        <field name="target_amount">100000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_seller_c" model="sales.goal">
+        <field name="achieved_amount">30000.00</field>
+    </record>
+
+    <!-- Vendedor D — 100.000 meta / 110.000 logrado → 110 % (on_track, superó meta) -->
+    <record id="sgm_demo_goal_seller_d" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">seller</field>
+        <field name="user_id" ref="sgm_demo_user_d"/>
+        <field name="target_amount">100000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_seller_d" model="sales.goal">
+        <field name="achieved_amount">110000.00</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         METAS DE FILIAL
+    ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Región Norte — 500.000 meta / 375.000 logrado → 75 % -->
+    <record id="sgm_demo_goal_branch_norte" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">branch</field>
+        <field name="team_id" ref="sgm_demo_team_norte"/>
+        <field name="target_amount">500000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_branch_norte" model="sales.goal">
+        <field name="achieved_amount">375000.00</field>
+    </record>
+
+    <!-- Región Sur — 400.000 meta / 200.000 logrado → 50 % -->
+    <record id="sgm_demo_goal_branch_sur" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">branch</field>
+        <field name="team_id" ref="sgm_demo_team_sur"/>
+        <field name="target_amount">400000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_branch_sur" model="sales.goal">
+        <field name="achieved_amount">200000.00</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         META DE ZONA
+    ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Zona Central — 900.000 meta / 575.000 logrado → 63.9 % -->
+    <record id="sgm_demo_goal_zone_central" model="sales.goal">
+        <field name="period_id" ref="sgm_demo_period_current"/>
+        <field name="goal_type">zone</field>
+        <field name="zone_id" ref="sgm_demo_zone_central"/>
+        <field name="target_amount">900000.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sgm_demo_goal_zone_central" model="sales.goal">
+        <field name="achieved_amount">575000.00</field>
+    </record>
+
+</data>
+</odoo>

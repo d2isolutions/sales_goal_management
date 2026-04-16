@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sales_goal_period_seller,sales.goal.period / Vendedor,model_sales_goal_period,sales_goal_management.sgm_group_seller,1,0,0,0
+access_sales_goal_period_manager,sales.goal.period / Gerente Comercial,model_sales_goal_period,sales_goal_management.sgm_group_manager,1,1,1,1
+access_sales_goal_goal_seller,sales.goal / Vendedor,model_sales_goal,sales_goal_management.sgm_group_seller,1,0,0,0
+access_sales_goal_goal_manager,sales.goal / Gerente Comercial,model_sales_goal,sales_goal_management.sgm_group_manager,1,1,1,1
+access_sales_goal_zone_seller,sales.goal.zone / Vendedor,model_sales_goal_zone,sales_goal_management.sgm_group_seller,1,0,0,0
+access_sales_goal_zone_manager,sales.goal.zone / Gerente Comercial,model_sales_goal_zone,sales_goal_management.sgm_group_manager,1,1,1,1
+access_sales_goal_line_seller,sales.goal.line / Vendedor,model_sales_goal_line,sales_goal_management.sgm_group_seller,1,0,0,0
+access_sales_goal_line_manager,sales.goal.line / Gerente Comercial,model_sales_goal_line,sales_goal_management.sgm_group_manager,1,1,1,1
+access_sales_goal_generate_wizard_manager,sales.goal.generate.wizard / Gerente Comercial,model_sales_goal_generate_wizard,sales_goal_management.sgm_group_manager,1,1,1,1
+access_sales_goal_dashboard_seller,sales.goal.dashboard / Vendedor,model_sales_goal_dashboard,sales_goal_management.sgm_group_seller,1,0,0,0

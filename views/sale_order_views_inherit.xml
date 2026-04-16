@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+    ════════════════════════════════════════════════════════════════════
+    HERENCIA DE VISTAS — sale.order
+    ────────────────────────────────────────────────────────────────────
+    Añade al formulario de pedidos de venta:
+      1. Smart button "Metas" en el button_box
+         (visible solo cuando goal_count > 0 y el usuario tiene rol de vendedor)
+      2. Campos computados ocultos para el smart button
+    ════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Formulario de Pedido de Venta
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="sgm_sale_order_form_inherit" model="ir.ui.view">
+        <field name="name">sale.order.form.sgm.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- 1. Campos ocultos requeridos por el smart button ────── -->
+            <xpath expr="//div[@name='button_box']" position="before">
+                <field name="goal_ids" invisible="1"/>
+                <field name="goal_count" invisible="1"/>
+            </xpath>
+
+            <!-- 2. Smart button en el button_box ──────────────────── -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_view_related_goals"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-bullseye"
+                    invisible="goal_count == 0"
+                    groups="sales_goal_management.sgm_group_seller"
+                >
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="goal_count"/>
+                        </span>
+                        <span class="o_stat_text">Metas</span>
+                    </div>
+                </button>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

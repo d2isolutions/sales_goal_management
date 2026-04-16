@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <!--
+    ════════════════════════════════════════════════════════════════════
+    PLANTILLAS DE CORREO — Gestión de Metas Comerciales
+    ────────────────────────────────────────────────────────────────────
+    noupdate="0": las plantillas se actualizan con el módulo para
+    incorporar mejoras de contenido.
+
+    Destinatarios (campo partner_to con expresión Mako):
+      warning  → vendedor + líder del equipo
+      critical → vendedor + líder del equipo + gerente de zona
+    ════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TEMPLATE 1 — Alerta de Meta (Warning)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <record id="sgm_mail_template_warning" model="mail.template">
+        <field name="name">SGM: Alerta de Meta — Warning</field>
+        <field name="model_id" ref="sales_goal_management.model_sales_goal"/>
+        <field name="subject">⚠️ Alerta: Tu meta de ${object.period_id.name} requiere atención</field>
+
+        <!-- Destinatarios: vendedor + líder del equipo -->
+        <field name="partner_to"><![CDATA[${','.join([str(p) for p in filter(None, [
+            object.user_id.partner_id.id if object.user_id else None,
+            object.team_id.user_id.partner_id.id if object.team_id and object.team_id.user_id else None,
+        ])])}]]></field>
+
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+
+    <!-- Encabezado -->
+    <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 16px 20px; border-radius: 4px; margin-bottom: 20px;">
+        <h2 style="margin: 0 0 6px; color: #856404; font-size: 18px;">
+            ⚠️ Tu meta comercial requiere atención
+        </h2>
+        <p style="margin: 0; color: #856404; font-size: 14px;">
+            Período: <strong>${object.period_id.name}</strong>
+        </p>
+    </div>
+
+    <!-- Resumen de la meta -->
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+        <thead>
+            <tr style="background: #f8f9fa;">
+                <th style="padding: 10px 12px; text-align: left; border: 1px solid #dee2e6;">Indicador</th>
+                <th style="padding: 10px 12px; text-align: right; border: 1px solid #dee2e6;">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">🎯 Meta</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; font-weight: bold;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.target_amount)}
+                </td>
+            </tr>
+            <tr style="background: #f8f9fa;">
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">✅ Logrado</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; color: #198754; font-weight: bold;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.achieved_amount)}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">📊 Cumplimiento</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; color: #ffc107; font-weight: bold;">
+                    ${'{:.1f}'.format(object.achievement_pct)}%
+                </td>
+            </tr>
+            <tr style="background: #f8f9fa;">
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">📉 Brecha</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; color: #dc3545; font-weight: bold;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.gap_amount)}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">🔮 Pipeline ponderado</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.pipeline_amount)}
+                </td>
+            </tr>
+            <tr style="background: #f8f9fa;">
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">📅 Días restantes</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; font-weight: bold;">
+                    <%
+                        import datetime
+                        remaining = max(0, (object.period_id.date_to - datetime.date.today()).days)
+                    %>${remaining} días
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Mensaje motivador -->
+    <div style="background: #e7f3fe; border-left: 4px solid #0d6efd; padding: 14px 18px; border-radius: 4px; margin-bottom: 20px; font-size: 14px;">
+        <p style="margin: 0;">
+            💡 <strong>Tienes oportunidades en el pipeline valoradas en
+            ${object.currency_id.symbol}${'{:,.2f}'.format(object.pipeline_amount)}.</strong>
+            Enfoca tus esfuerzos en cerrar estas oportunidades para alcanzar tu meta.
+        </p>
+    </div>
+
+    <!-- Pie -->
+    <p style="font-size: 12px; color: #6c757d; border-top: 1px solid #dee2e6; padding-top: 12px; margin-top: 20px;">
+        Este mensaje fue generado automáticamente por el sistema de Metas Comerciales.
+    </p>
+
+</div>
+        ]]></field>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TEMPLATE 2 — Alerta de Meta (Crítico)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <record id="sgm_mail_template_critical" model="mail.template">
+        <field name="name">SGM: Alerta de Meta — Crítico</field>
+        <field name="model_id" ref="sales_goal_management.model_sales_goal"/>
+        <field name="subject">🔴 Meta Crítica: ${object.user_id.name or object.name} — ${object.period_id.name}</field>
+
+        <!-- Destinatarios: vendedor + líder del equipo + gerente de zona -->
+        <field name="partner_to"><![CDATA[${','.join([str(p) for p in filter(None, [
+            object.user_id.partner_id.id if object.user_id else None,
+            object.team_id.user_id.partner_id.id if object.team_id and object.team_id.user_id else None,
+            object.zone_id.manager_id.partner_id.id if object.zone_id and object.zone_id.manager_id else None,
+        ])])}]]></field>
+
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+
+    <!-- Encabezado de urgencia -->
+    <div style="background: #f8d7da; border-left: 4px solid #dc3545; padding: 16px 20px; border-radius: 4px; margin-bottom: 20px;">
+        <h2 style="margin: 0 0 6px; color: #842029; font-size: 18px;">
+            🔴 Meta en estado CRÍTICO — Acción inmediata requerida
+        </h2>
+        <p style="margin: 0; color: #842029; font-size: 14px;">
+            Vendedor / Asignado: <strong>${object.user_id.name or object.name}</strong> &nbsp;·&nbsp;
+            Período: <strong>${object.period_id.name}</strong>
+        </p>
+    </div>
+
+    <!-- Resumen de la meta -->
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+        <thead>
+            <tr style="background: #f8f9fa;">
+                <th style="padding: 10px 12px; text-align: left; border: 1px solid #dee2e6;">Indicador</th>
+                <th style="padding: 10px 12px; text-align: right; border: 1px solid #dee2e6;">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">🎯 Meta</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; font-weight: bold;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.target_amount)}
+                </td>
+            </tr>
+            <tr style="background: #f8f9fa;">
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">✅ Logrado</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; color: #198754; font-weight: bold;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.achieved_amount)}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">📊 Cumplimiento</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; color: #dc3545; font-weight: bold;">
+                    ${'{:.1f}'.format(object.achievement_pct)}%
+                </td>
+            </tr>
+            <tr style="background: #f8f9fa;">
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">📉 Brecha a cubrir</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; color: #dc3545; font-weight: bold;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.gap_amount)}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;">🔮 Pipeline ponderado</td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6;">
+                    ${object.currency_id.symbol}${'{:,.2f}'.format(object.pipeline_amount)}
+                </td>
+            </tr>
+            <tr style="background: #f8d7da;">
+                <td style="padding: 9px 12px; border: 1px solid #dee2e6;"><strong>📅 Días restantes</strong></td>
+                <td style="padding: 9px 12px; text-align: right; border: 1px solid #dee2e6; font-weight: bold; color: #842029;">
+                    <%
+                        import datetime
+                        remaining = max(0, (object.period_id.date_to - datetime.date.today()).days)
+                    %>${remaining} días
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Llamado a la acción -->
+    <div style="background: #f8d7da; border: 1px solid #f5c2c7; padding: 14px 18px; border-radius: 4px; margin-bottom: 20px; font-size: 14px;">
+        <p style="margin: 0 0 10px; font-weight: bold; color: #842029;">
+            ⚠️ Esta meta superó el umbral crítico de cumplimiento.
+        </p>
+        <p style="margin: 0; color: #842029;">
+            Se requiere revisión inmediata del plan de acción.
+            El pipeline actual (${object.currency_id.symbol}${'{:,.2f}'.format(object.pipeline_amount)})
+            % if object.pipeline_amount >= object.gap_amount:
+            <strong>es suficiente para cubrir la brecha</strong> si se cierran oportunidades pendientes.
+            % else:
+            <strong>no cubre la brecha completa</strong>. Se recomienda generar nuevas oportunidades.
+            % endif
+        </p>
+    </div>
+
+    <!-- Acceso directo -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <a href="/odoo/sales-goals/${object.id}"
+           style="background: #dc3545; color: #fff; padding: 10px 24px; border-radius: 4px;
+                  text-decoration: none; font-weight: bold; font-size: 14px; display: inline-block;">
+            🔗 Ver Meta en el Sistema
+        </a>
+    </div>
+
+    <!-- Pie -->
+    <p style="font-size: 12px; color: #6c757d; border-top: 1px solid #dee2e6; padding-top: 12px; margin-top: 20px;">
+        Este mensaje fue generado automáticamente por el sistema de Metas Comerciales.
+        Período: ${object.period_id.date_from} — ${object.period_id.date_to}
+    </p>
+
+</div>
+        ]]></field>
+    </record>
+
+</odoo>

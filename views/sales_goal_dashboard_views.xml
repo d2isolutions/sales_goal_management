@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+    ════════════════════════════════════════════════════════════════════
+    VISTAS DASHBOARD — sales.goal.dashboard
+    ────────────────────────────────────────────────────────────────────
+    Vista SQL de solo lectura. Todas las views son readonly.
+
+    Contenido:
+      1. Search view  — filtros y agrupaciones
+      2. Pivot view   — tabla cruzada (default)
+      3. Graph view   — barras comparativas target vs achieved
+      4. ir.actions.server  — abre el dashboard con rol correcto
+    ════════════════════════════════════════════════════════════════════
+    -->
+
+
+    <!-- ============================================================
+         1. SEARCH VIEW
+    ============================================================ -->
+    <record id="sgm_view_dashboard_search" model="ir.ui.view">
+        <field name="name">sales.goal.dashboard.search</field>
+        <field name="model">sales.goal.dashboard</field>
+        <field name="arch" type="xml">
+            <search string="Dashboard de Metas">
+
+                <!-- Búsqueda libre -->
+                <field name="user_id"   string="Vendedor"/>
+                <field name="team_id"   string="Equipo / Filial"/>
+                <field name="zone_id"   string="Zona"/>
+                <field name="period_id" string="Período"/>
+
+                <!-- Filtros por nivel de alerta -->
+                <filter name="critical"
+                        string="Crítico"
+                        domain="[('alert_level', '=', 'critical')]"/>
+                <filter name="warning"
+                        string="En Alerta"
+                        domain="[('alert_level', '=', 'warning')]"/>
+                <filter name="on_track"
+                        string="En Meta"
+                        domain="[('alert_level', '=', 'on_track')]"/>
+                <separator/>
+
+                <!-- Filtros por tipo de meta -->
+                <filter name="filter_seller"
+                        string="Vendedores"
+                        domain="[('goal_type', '=', 'seller')]"/>
+                <filter name="filter_branch"
+                        string="Filiales"
+                        domain="[('goal_type', '=', 'branch')]"/>
+                <filter name="filter_zone"
+                        string="Zonas"
+                        domain="[('goal_type', '=', 'zone')]"/>
+                <separator/>
+
+                <!-- Filtros por tipo de período -->
+                <filter name="filter_monthly"
+                        string="Mensual"
+                        domain="[('period_type', '=', 'monthly')]"/>
+                <filter name="filter_quarterly"
+                        string="Trimestral"
+                        domain="[('period_type', '=', 'quarterly')]"/>
+                <filter name="filter_annual"
+                        string="Anual"
+                        domain="[('period_type', '=', 'annual')]"/>
+
+                <!-- Agrupaciones -->
+                <group expand="1" string="Agrupar por">
+                    <filter name="group_by_goal_type"
+                            string="Tipo de Meta"
+                            context="{'group_by': 'goal_type'}"/>
+                    <filter name="group_by_user"
+                            string="Vendedor"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_team"
+                            string="Equipo / Filial"
+                            context="{'group_by': 'team_id'}"/>
+                    <filter name="group_by_zone"
+                            string="Zona"
+                            context="{'group_by': 'zone_id'}"/>
+                    <filter name="group_by_alert"
+                            string="Nivel de Alerta"
+                            context="{'group_by': 'alert_level'}"/>
+                    <filter name="group_by_period_type"
+                            string="Tipo de Período"
+                            context="{'group_by': 'period_type'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ============================================================
+         2. PIVOT VIEW  (vista default)
+         Filas: tipo + vendedor/equipo/zona
+         Medidas: Meta, Logrado, Brecha, Pipeline
+    ============================================================ -->
+    <record id="sgm_view_dashboard_pivot" model="ir.ui.view">
+        <field name="name">sales.goal.dashboard.pivot</field>
+        <field name="model">sales.goal.dashboard</field>
+        <field name="arch" type="xml">
+            <pivot string="Metas Activas" disable_linking="0">
+
+                <!-- Filas: tipo de meta → entidad asignada -->
+                <field name="goal_type"  type="row"/>
+                <field name="user_id"    type="row"/>
+                <field name="team_id"    type="row"/>
+                <field name="zone_id"    type="row"/>
+
+                <!-- Medidas disponibles -->
+                <field name="target_amount"    type="measure"/>
+                <field name="achieved_amount"  type="measure"/>
+                <field name="gap_amount"       type="measure"/>
+                <field name="pipeline_amount"  type="measure"/>
+                <field name="achievement_pct"  type="measure"/>
+
+            </pivot>
+        </field>
+    </record>
+
+
+    <!-- ============================================================
+         3. GRAPH VIEW  — Barras agrupadas: Meta vs Logrado
+         Eje X: vendedor (o tipo si no hay vendedor)
+         Barras: target_amount  /  achieved_amount
+    ============================================================ -->
+    <record id="sgm_view_dashboard_graph" model="ir.ui.view">
+        <field name="name">sales.goal.dashboard.graph</field>
+        <field name="model">sales.goal.dashboard</field>
+        <field name="arch" type="xml">
+            <graph type="bar"
+                   string="Meta vs Logrado"
+                   stacked="0">
+
+                <!-- Agrupación default: vendedor -->
+                <field name="user_id"        type="row"/>
+                <!-- Medida principal: logrado; target como segunda opción -->
+                <field name="achieved_amount" type="measure"/>
+                <field name="target_amount"   type="measure"/>
+                <field name="gap_amount"      type="measure"/>
+
+            </graph>
+        </field>
+    </record>
+
+
+    <!-- ============================================================
+         4. ir.actions.server
+         Llama a action_open_dashboard() que retorna un
+         ir.actions.act_window con domain y context por rol.
+    ============================================================ -->
+    <record id="sgm_server_action_dashboard" model="ir.actions.server">
+        <field name="name">Dashboard de Metas</field>
+        <field name="model_id" ref="sales_goal_management.model_sales_goal_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+
+</odoo>
